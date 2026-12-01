@@ -19,4 +19,13 @@ function removeSourceMaps(directory) {
   }
 }
 
-for (const target of ['main', 'preload', 'renderer']) removeSourceMaps(path.join(dist, target))
+const requestedTargets = process.argv.slice(2)
+const targets = requestedTargets.length > 0 ? requestedTargets : ['main', 'preload', 'renderer']
+const validTargets = new Set(['main', 'preload', 'renderer'])
+
+for (const target of targets) {
+  if (!validTargets.has(target)) {
+    throw new Error(`Unknown source map target: ${target}`)
+  }
+  removeSourceMaps(path.join(dist, target))
+}

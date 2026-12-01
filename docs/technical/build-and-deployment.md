@@ -172,11 +172,11 @@ alpha 通道沿用原行为，不注入签名 secrets，因此会跳过 Windows 
 
 ## 移动端构建
 
-移动端使用 **Capacitor** 将 renderer 代码打包为原生应用。构建流程：
+移动端使用 **Capacitor** 将 renderer 代码打包为原生应用。Android 本地 debug APK 构建要求 Node.js 版本遵循仓库 `.node-version`、pnpm 满足 `package.json` 的 engines、JDK 21，以及 Android SDK Platform / Build Tools 35。将 `ANDROID_HOME`（或 `ANDROID_SDK_ROOT`）设为 Android SDK 安装目录。
 
-1. `pnpm build:renderer` — 编译 React 前端
-2. `npx cap sync` — 将产物同步到 `ios/` 和 `android/` 工程
-3. 在 Xcode / Android Studio 中进行签名、Archive、上架
+首次构建先运行 `pnpm android:init` 生成并保留 Android Studio/Gradle 工程。之后运行 `pnpm build:android:debug`，该命令生成 Android 图标资源、以移动端 Android 目标编译 renderer、移除 JavaScript sourcemap、同步 Capacitor 插件并执行 Gradle `assembleDebug`。APK 输出于 `android/app/build/outputs/apk/debug/app-debug.apk`。
+
+Android 测试包使用独立应用 ID `xyz.chatboxapp.app.debug` 和 debug 签名，可与正式版并存，不适用于 Play 商店发布。发布包签名与上架流程不属于此本地构建目标。
 
 移动端与桌面端共享同一份 renderer 代码，通过 Platform 抽象层（`src/renderer/platform/`）屏蔽 API 差异。构建时通过环境变量 `CHATBOX_BUILD_TARGET=mobile_app` 和 `CHATBOX_BUILD_PLATFORM=ios|android` 区分目标平台。
 
